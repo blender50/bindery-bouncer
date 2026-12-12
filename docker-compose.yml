@@ -22,18 +22,24 @@ services:
     build: .
     image: bindery-bouncer:latest
     container_name: bindery-bouncer
+    # Icon shown by Unraid's Docker / Compose Manager UI.
+    labels:
+      net.unraid.docker.icon: "https://raw.githubusercontent.com/blender50/bindery-bouncer/main/assets/icon.png"
     volumes:
       - ${AUDIOBOOKS_PATH}:/audiobooks
-    # So the default report filename (no --report-csv given) lands inside the
-    # mounted library on the host instead of vanishing with the container on exit.
-    working_dir: /audiobooks
+      # Reports land in ./reports next to this file (appdata, cache-only),
+      # written directly by the container. Don't write them into the library
+      # and mv them over on Unraid: an mv between user shares is a rename on
+      # the source disk and leaves the files stranded on the array.
+      - ./reports:/reports
+    # Default report filename (no --report-csv given) is relative to cwd.
+    working_dir: /reports
     environment:
       - BINDERY_URL=${BINDERY_URL}
       - BINDERY_API_KEY=${BINDERY_API_KEY}
-      # working_dir below is set to /audiobooks (so the default CSV report
-      # path lands in the library on the host), which shadows the image's
-      # WORKDIR /app -- without this, `python3 -m bindery_bouncer` can't
-      # find its own module from the wrong cwd.
+      # working_dir above shadows the image's WORKDIR /app -- without this,
+      # `python3 -m bindery_bouncer` can't find its own module from the
+      # wrong cwd.
       - PYTHONPATH=/app
     # --bindery-path-prefix: confirmed via a live catalogue dump that Steve's
     # Bindery container sees audiobook files under /data/media/audiobooks

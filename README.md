@@ -1,3 +1,5 @@
+<img src="assets/icon.png" alt="" width="96" align="right">
+
 # bindery-bouncer
 
 Finds audio files sitting in a [Bindery](https://github.com/vavallee/bindery)
@@ -199,7 +201,7 @@ server itself:
 ```bash
 rsync -avz root@blender:/mnt/user/data/media/audiobooks/_bindery_bouncer_quarantine/ \
     ~/bindery_review/quarantine/
-rsync -avz root@blender:/mnt/user/appdata/compose.manager/projects/bindery-bouncer/bindery_bouncer_report_*.csv \
+rsync -avz root@blender:/mnt/user/appdata/compose.manager/projects/bindery-bouncer/reports/bindery_bouncer_report_*.csv \
     ~/bindery_review/
 python3 review_quarantine.py --quarantine-root ~/bindery_review/quarantine \
     --report-csv ~/bindery_review/bindery_bouncer_report_20260922_003738.csv
@@ -316,9 +318,9 @@ docker compose run --rm bindery-bouncer --dump-sample
 ```
 
 **Then a dry run** (default -- nothing on disk is touched, just a report --
-note the report lands at `/audiobooks/bindery_bouncer_report_*.csv` *inside*
-the container's view of your library unless you pass `--report-csv`, so it's
-actually sitting in your library folder on the host afterwards):
+note the report lands at `/reports/bindery_bouncer_report_*.csv` inside the
+container, which is the `reports/` folder next to `docker-compose.yml` on the
+host, unless you pass `--report-csv`):
 
 ```bash
 docker compose run --rm bindery-bouncer --verbose
